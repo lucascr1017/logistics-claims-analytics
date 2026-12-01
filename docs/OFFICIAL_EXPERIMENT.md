@@ -2,7 +2,7 @@
 
 > 生成时间：2026-11-30 22:04:50　|　解释器：`python`（Python 3.12.4）
 > 随机种子：42　|　外层 5 折（回归 GroupKFold by city_pair / 分类 StratifiedKFold）　|　内层 Stacking OOF 3 折
-> 原始目录零改动，全部产物仅写入 `claims_pipeline\outputs\`。
+> 原始目录零改动，全部产物仅写入 `outputs/official/`。
 
 ## 一、特征账目（94 列）
 
@@ -101,7 +101,7 @@
 
 | 口径 | 历史值 | 本次值 | 差异原因 |
 |---|---|---|---|
-| 分层 Stacking R²（旧，`问题2_进阶版\报告`） | 0.8736 | 0.7551 | 旧值是 Ridge 在**自身 OOF 上**的样本内评分（同文件还用验证折做早停）；本次为独立外层 GroupKFold，回落约 0.12 属于口径修正的必然结果，不代表模型变差 |
+| 分层 Stacking R²（旧，`问题2_进阶版\报告`） | 0.8736 | 0.7551 | 旧版同时存在三项历史问题：(1) 训练按真实赔付分层、测试按索赔分层，路由口径不一致（一致率 55.1%），引入目标依赖；(2) Ridge 元模型在自身 OOF 上做样本内评分；(3) 验证折参与早停。旧版评估存在上述三项问题，因此历史指标存在偏乐观风险。由于未进行单因素消融实验，无法将指标变化单独归因于其中某一项。 |
 | 单层 Stacking R²（旧，`问题2_实际赔付预测_Stacking_外部特征`） | 0.7545 | 0.7585 | 与旧值同量级（差 +0.0040）：本次特征更少（79 vs 89）、TE 折内重算（更严格），但外层改 GroupKFold、树模型恢复 800/500/1500 并加早停，净效应接近；说明旧版全局 TE 的跨折泄漏在本数据上影响不超过 0.01 |
 | 分类 Accuracy（旧 `问题3_模型报告.json`） | 0.9739 | 0.9739 | 旧值是全局单模型 5 折 CV（未分层 / 未 SMOTEENN / 未约束）；本次是完整管线折外结果，数值接近但口径不同，不可直接引用旧值 |
 | 严重类 F1（旧） | 0.5605 | 0.6162 | 旧值同属全局模型；分层 + 折内 SMOTEENN 把严重类召回从 0.516 提到 0.602（见混淆矩阵），F1 提升约 0.056 |
@@ -112,7 +112,7 @@
 - 行数：2792（与附件2 一致）；NaN 单元格：0；预测区间：[24.13, 1552.96]，全部落在 [0, 索赔金额]
 - 预测均值：285.71；风险占比：合理 89.68%、诉求偏高 7.34%、严重超额 2.97%（约束：合理≥85%、严重≤3%，已达标）
 - 比例约束在推理集生效：原始 argmax 严重 85 条（3.04%）→ 约束后 83 条（2.97%），共调整 2 条
-- 输出文件：`claims_pipeline\outputs\Result_fixed.xlsx`
+- 输出文件：`outputs/official/Result_fixed.xlsx`
 
 ## 六、耗时与复现
 
@@ -124,19 +124,19 @@
 一键复现：
 
 ```bat
-cd /d <private data root>
-python -m claims_pipeline.run_full --stage all
-python -m pytest claims_pipeline/tests -q -p no:cacheprovider
+cd <repo root>
+python -m claims_pipeline.official_experiment --stage all
+python -m pytest tests -q -p no:cacheprovider
 ```
 
-分阶段执行（支持断点续跑，逐折缓存于 `outputs\cache\`）：
+分阶段执行（支持断点续跑，逐折缓存于 `outputs/official/cache/`）：
 
 ```bat
-... -m claims_pipeline.run_full --stage reg_single
-... -m claims_pipeline.run_full --stage reg_stack
-... -m claims_pipeline.run_full --stage cls
-... -m claims_pipeline.run_full --stage infer --reg-variant stack_plain --cls-variant tier_smoteen
-... -m claims_pipeline.run_full --stage report
+... -m claims_pipeline.official_experiment --stage reg_single
+... -m claims_pipeline.official_experiment --stage reg_stack
+... -m claims_pipeline.official_experiment --stage cls
+... -m claims_pipeline.official_experiment --stage infer --reg-variant stack_plain --cls-variant tier_smoteen
+... -m claims_pipeline.official_experiment --stage report
 ```
 
 ## 七、结论

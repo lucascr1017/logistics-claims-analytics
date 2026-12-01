@@ -6,11 +6,9 @@ case (claimed amount, insured value, route, node statistics, delivery delays), p
 **(a) the actual payout** and **(b) the claim-risk tier** (reasonable / over-claim /
 severe over-claim), and enforce the business risk-ratio requirement in the final output.
 
-> **Origin**: competition project for the *2025 National Collegiate Statistical Modeling
-> Contest* (logistics-claims track). Core modelling and programming were completed
-> independently by the author; the pipeline was later refactored and re-verified with AI
-> assistance (fold-safe feature engineering, leakage audit, honest stacking, automated
-> tests). The competition data is **not** redistributed.
+> **Origin**: competition project for *The 6th MathorCup Mathematical Application Challenge — Big Data Competition (2025), Track B: Logistics Claims Risk Identification and Service Upgrade*
+> (logistics-claims track). Core modelling and programming were completed independently
+> by the author. The competition data is **not** redistributed.
 
 ## Business background
 
@@ -78,7 +76,7 @@ logistics-claims-analytics/
 │   ├── OFFICIAL_EXPERIMENT.md    # official ablation report (private-data metrics)
 │   └── RESULTS_SUMMARY.md        # condensed metric sheet
 ├── outputs/sample/               # committed sample run result (JSON)
-├── README.md  README.zh-CN.md
+├── README.md  README.en.md
 ├── requirements.txt  .gitignore
 ```
 
@@ -87,6 +85,8 @@ logistics-claims-analytics/
 ```bash
 python -m venv .venv && .venv/Scripts/activate     # Windows
 pip install -r requirements.txt
+pip install -e .            # editable install so `claims_pipeline` is importable
+# offline: pip install -e . --no-deps --no-build-isolation
 
 # 1) tests (synthetic sample, no private data)
 python -m pytest tests -q -p no:cacheprovider

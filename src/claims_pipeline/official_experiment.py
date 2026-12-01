@@ -561,12 +561,12 @@ def write_reports(reg: Dict, cls: Dict, meta: Dict, out_dir: Path) -> None:
 一键复现：
 
 ```bat
-cd /d $CLAIMS_DATA_ROOT
+cd <repo root>
 python -m claims_pipeline.official_experiment --stage all
-python -m pytest claims_pipeline/tests -q -p no:cacheprovider
+python -m pytest tests -q -p no:cacheprovider
 ```
 
-分阶段执行（支持断点续跑，逐折缓存于 `outputs\\cache\\`）：
+分阶段执行（支持断点续跑，逐折缓存于 `outputs/official/cache/`）：
 
 ```bat
 ... -m claims_pipeline.official_experiment --stage reg_single
@@ -586,11 +586,11 @@ python -m pytest claims_pipeline/tests -q -p no:cacheprovider
 """
     (out_dir / "FINAL_REPORT.md").write_text(report, encoding="utf-8")
 
-    # RESUME_METRICS
+    # METRICS_SUMMARY
     tier_r2 = reg.get("stack_tiered", {}).get("clipped", {}).get("R2", float("nan"))
     plain_r2 = reg.get("stack_plain", {}).get("clipped", {}).get("R2", float("nan"))
     win = "分层 Stacking" if tier_r2 >= plain_r2 else "不分层 Stacking"
-    resume = f"""# 简历指标（经全量真实运行验证）
+    metrics = f"""# 核心实验指标摘要
 
 ## 项目：物流理赔风险识别与赔付预测（{meta['n_train']} 条训练 / {meta['n_test']} 条推理）
 
@@ -611,7 +611,7 @@ python -m pytest claims_pipeline/tests -q -p no:cacheprovider
 （分层 R² {_fmt(tier_r2)} vs 不分层 R² {_fmt(plain_r2)}）；真正带来提升的是折内特征与诚实评估口径，
 而非"用真实赔付分层"。
 """
-    (out_dir / "RESUME_METRICS.md").write_text(resume, encoding="utf-8")
+    (out_dir / "METRICS_SUMMARY.md").write_text(metrics, encoding="utf-8")
 
 
 # ---------------- 版本 / JSON ----------------
@@ -748,13 +748,6 @@ def build_bundle(cfg: RunConfig):
 
 
 def main(argv=None) -> int:
-    try:
-        C.use_official()
-    except RuntimeError as exc:
-        raise SystemExit(f"{exc}\nSet CLAIMS_DATA_ROOT to the private competition data directory.")
-    global CACHE
-    CACHE = C.OUT_DIR / "cache"
-    CACHE.mkdir(parents=True, exist_ok=True)
     ap = argparse.ArgumentParser(description="物流理赔 阶段三 全量对照实验")
     ap.add_argument("--stage", default="all",
                     choices=["all", "reg_single", "reg_stack", "cls", "infer", "report"])
@@ -762,6 +755,14 @@ def main(argv=None) -> int:
     ap.add_argument("--cls-variant", default="tier_smoteen")
     ap.add_argument("--debug", action="store_true", help="千行级自检（独立缓存/结果文件）")
     args = ap.parse_args(argv)
+
+    try:
+        C.use_official()
+    except RuntimeError as exc:
+        raise SystemExit(f"{exc}\nSet CLAIMS_DATA_ROOT to the private competition data directory.")
+    global CACHE
+    CACHE = C.OUT_DIR / "cache"
+    CACHE.mkdir(parents=True, exist_ok=True)
 
     cfg = RunConfig()
     if args.debug:
@@ -834,7 +835,7 @@ def main(argv=None) -> int:
             "time_infer": res["times"].get("infer", 0.0),
         }
         write_reports(res["reg"], res["cls"], meta, out_dir)
-        print("  已生成 FINAL_REPORT.md / RESUME_METRICS.md")
+        print("  已生成 FINAL_REPORT.md / METRICS_SUMMARY.md")
 
     print(f"\n=== 完成，用时 {time.time() - t_start:.0f}s；输出 {out_dir} ===")
     return 0

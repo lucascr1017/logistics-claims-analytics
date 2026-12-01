@@ -6,9 +6,8 @@
 输出 **(a) 实际赔付金额预测** 与 **(b) 理赔风险等级**（合理诉求 / 诉求偏高 / 严重超额），
 并在最终输出上执行“合理≥85%、严重≤3%”的业务比例约束。
 
-> **项目来源**：2025 年全国大学生统计建模大赛参赛作品（物流理赔方向）。核心建模与编程由本人
-> 独立完成；后续使用 AI 辅助完成了管线重构与复核（折内特征、泄漏审计、诚实 Stacking、自动化测试）。
-> **竞赛原始数据不随仓库分发**。
+> **项目来源**：2025 年第六届 MathorCup 数学应用挑战赛——大数据竞赛（赛道 B：物流理赔风险识别及服务升级问题）参赛作品（物流理赔方向）。核心建模与编程由本人
+> 独立完成。**竞赛原始数据不随仓库分发**。
 
 ## 业务背景
 
@@ -74,7 +73,7 @@ logistics-claims-analytics/
 │   ├── OFFICIAL_EXPERIMENT.md    # 正式消融报告（私有数据指标）
 │   └── RESULTS_SUMMARY.md        # 指标摘要
 ├── outputs/sample/               # 已提交的样例运行结果（JSON）
-├── README.md  README.zh-CN.md
+├── README.md  README.en.md
 ├── requirements.txt  .gitignore
 ```
 
@@ -83,6 +82,8 @@ logistics-claims-analytics/
 ```bash
 python -m venv .venv && .venv/Scripts/activate     # Windows
 pip install -r requirements.txt
+pip install -e .            # 可编辑安装，使 claims_pipeline 可直接导入
+# 离线环境可用：pip install -e . --no-deps --no-build-isolation
 
 # 1) 测试（合成样例，无需私有数据）
 python -m pytest tests -q -p no:cacheprovider
