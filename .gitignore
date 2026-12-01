@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Generated run artifacts (sample results are committed under outputs/sample/)
+outputs/official/
+outputs/sample/*.log
+*.log
+
+# Private competition data must never be committed
+data/official/
+**/CLAIMS_DATA_ROOT/
+*.xlsx
+!data/sample/labels/q1_labels.xlsx
+!data/schema/*.csv

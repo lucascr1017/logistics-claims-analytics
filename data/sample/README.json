@@ -1,0 +1,12 @@
+{
+  "note": "SYNTHETIC sample data generated only for demo/testing; NOT competition data.",
+  "train_rows": 1200,
+  "test_rows": 300,
+  "train_columns": 94,
+  "test_columns": 88,
+  "label_counts": {
+    "合理诉求": 1071,
+    "诉求偏高": 93,
+    "严重超额": 36
+  }
+}
